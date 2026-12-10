@@ -6,6 +6,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+
     steps:
       - uses: actions/checkout@v3
 
@@ -23,8 +28,11 @@ jobs:
       - name: Build site
         run: make html
 
-      - name: Upload documentation
-        env:
-          LTD_PASSWORD: ${{ secrets.LTD_PASSWORD }}
-          LTD_USERNAME: ${{ secrets.LTD_USERNAME }}
-        run: ltd upload --product dp0-2 --gh --dir _build/html
+      - name: Upload to Docverse
+        uses: lsst-sqre/docverse-upload@v2
+        with:
+          org: rubin
+          project: dp0-2
+          dir: _build/html
+          github-token: ${{ github.token }}
+          comment-on-pr: "true"
